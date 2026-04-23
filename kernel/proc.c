@@ -284,6 +284,7 @@ fork(void)
   struct proc *p = myproc();
 
   // Allocate process.
+  // 分配进程
   if((np = allocproc()) == 0){
     return -1;
   }
@@ -307,6 +308,9 @@ fork(void)
     if(p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
   np->cwd = idup(p->cwd);
+
+  // Copy trace mask.
+  np->trace_mask = p->trace_mask;
 
   safestrcpy(np->name, p->name, sizeof(p->name));
 
@@ -692,4 +696,17 @@ procdump(void)
     printf("%d %s %s", p->pid, state, p->name);
     printf("\n");
   }
+}
+
+uint64 process_count(void){
+  // 获取所有状态不为UNUSED的进程数量
+  uint64 count =0;
+  for(int i=0;i<NPROC;i++){
+    acquire(&proc[i].lock);
+    if(proc[i].state != UNUSED){
+      count++;
+    }
+    release(&proc[i].lock);
+  }
+  return count;
 }

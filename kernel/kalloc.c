@@ -91,3 +91,13 @@ kalloc(void)
   return (void*)r;
 }
 
+uint64 freebytes_count(void){
+  uint64 count =0;
+  struct run *r;
+  acquire(&kmem.lock);
+  for(r = kmem.freelist;r;r=r->next){
+    count++;
+  }
+  release(&kmem.lock);
+  return count*PGSIZE;
+}
